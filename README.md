@@ -1,109 +1,74 @@
-Agent Skills for use with Obsidian.
+# Обсидиант для Codex
 
-These skills follow the [Agent Skills specification](https://agentskills.io/specification), so they work with any agent that supports skills, including Claude Code, Claude, ChatGPT, Antigravity, Cursor, GitHub Copilot, Grok Bot, Hermes Agent, Kiro, Muse, OpenCode, and [many more](https://agentskills.io/clients).
+Обсидиант помогает работать с хранилищем Obsidian из чата Codex. Вызовите **`$obsidiant:obsidiant`** и опишите результат. Агент выберет инструкции по [таблице маршрутов](plugins/obsidiant/skills/obsidiant/SKILL.md), прочитает нужные файлы с диска и выполнит задачу. Если вы уже знаете нужный навык, вызовите его напрямую.
 
-## Installation
-
-Obsidian is an official plugin for Claude, ChatGPT, Dots, Cursor, Grok Bot, Hermes, and Kiro. Most other agents can install the skills from GitHub.
-
-### Claude
-
-Add [Obsidian](https://claude.ai/customize/plugins/id/a38fa062-ebd3-48e0-9a0a-1875a6e94ad5%40anthropic-plugin-directory) from the official Claude plugin directory.
-
-For the Claude Code CLI use:
-
-```sh
-claude plugin marketplace add obsidianmd/obsidian-skills
-claude plugin install obsidian@obsidian-skills
+```text
+$obsidiant:obsidiant В ~/Notes/Проекты создай заметку «Запуск» с Mermaid
+и связанную редактируемую карту «Этапы». Этапы — идея, макет, тест.
 ```
 
-From within a Claude Code session:
+Эта команда объединяет Markdown и Canvas. Обычное сообщение без команды не активирует навыки Обсидианта.
+
+## Установка
+
+Проверено на Ubuntu с Codex CLI 0.177.3. Для работы с файлами откройте в Codex папку с доступом к нужному разделу хранилища. Сам плагин содержит инструкции и справочники. Внешние программы нужны только для отдельных операций.
+
+**Из GitHub** выполните в терминале
 
 ```sh
-/plugin marketplace add obsidianmd/obsidian-skills
-/plugin install obsidian@obsidian-skills
+codex plugin marketplace add avangardzar/obsidian-skills
+codex plugin add obsidiant@obsidian-skills
 ```
 
-To get new skills later, run `claude plugin update obsidian@obsidian-skills`.
-
-### ChatGPT
-
-Add [Obsidian](https://chatgpt.com/plugins/plugins_6aee4fde227881919d61b034b1c31096) from the ChatGPT plugin directory. The plugin works in ChatGPT, Codex, and Dots.
-
-To install from this repo instead:
+**Из локальной копии** выполните в корне этого репозитория
 
 ```sh
-codex plugin marketplace add obsidianmd/obsidian-skills
+codex plugin marketplace add "$PWD"
+codex plugin add obsidiant@obsidian-skills
 ```
 
-Then install Obsidian from the plugin directory in Codex or the ChatGPT desktop app.
+Подключите один источник. Если каталог `obsidian-skills` уже добавлен, проверьте его адрес через `codex plugin marketplace list`. Оригинал и форк используют одинаковое имя каталога. Пакет `obsidian` в нём независим и имеет свои настройки автоматического выбора.
 
-### Antigravity
+Откройте новый чат и введите `$obsidiant:`. Для проверки без записи файлов попросите
 
-In the Antigravity CLI, run:
+```text
+$obsidiant:obsidiant Какие навыки нужны для заметки и редактируемой карты?
+Только объясни выбор.
+```
+
+## Ручные команды
+
+| Команда | Задача |
+| --- | --- |
+| [`$obsidiant:obsidiant`](plugins/obsidiant/skills/obsidiant/SKILL.md) | Выбрать инструкции, объединить операции, разобрать сценарий из репозитория |
+| [`$obsidiant:obsidian-markdown`](plugins/obsidiant/skills/obsidian-markdown/SKILL.md) | Заметка, свойства, ссылки, таблицы и Mermaid |
+| [`$obsidiant:json-canvas`](plugins/obsidiant/skills/json-canvas/SKILL.md) | Редактируемая карта `.canvas` с карточками и стрелками |
+| [`$obsidiant:obsidian-bases`](plugins/obsidiant/skills/obsidian-bases/SKILL.md) | Представление `.base`, фильтры, формулы и сводки |
+| [`$obsidiant:obsidian-cli`](plugins/obsidiant/skills/obsidian-cli/SKILL.md) | Работа с открытым приложением через Obsidian CLI |
+| [`$obsidiant:obsidian-headless`](plugins/obsidiant/skills/obsidian-headless/SKILL.md) | Явно запрошенные операции Sync и Publish через `ob` |
+| [`$obsidiant:defuddle`](plugins/obsidiant/skills/defuddle/SKILL.md) | Извлечение текста статьи через `defuddle` |
+| [`$obsidiant:knap`](plugins/obsidiant/skills/knap/SKILL.md) | Заполнение шаблона данными JSON или CSV через `knap` |
+
+[Примеры задач, границы доступа и диагностика](docs/obsidiant.md)
+
+## Обновление установленного плагина
+
+Для каталога из GitHub сначала обновите его снимок.
 
 ```sh
-agy plugin install https://github.com/obsidianmd/obsidian-skills
+codex plugin marketplace upgrade obsidian-skills
 ```
 
-### Grok Bot
-
-Open [Obsidian for Grok Bot](https://x.ai/bot/plugin/88871845) and select **Add to Grok Bot**.
-
-### Muse
-
-Ask Muse to install the skills from https://github.com/obsidianmd/obsidian-skills.
-
-Muse runs in Meta's cloud, so the `obsidian-cli` skill doesn't work there. If you use Obsidian Headless in Muse, you sign in and sync your vault in Meta's cloud.
-
-### Cursor
-
-Install [Obsidian](https://cursor.com/marketplace/obsidian) from the Cursor Marketplace.
-
-### Hermes Agent
-
-Install [Obsidian](https://hermes-agent.nousresearch.com/marketplace/obsidian) from the Hermes Marketplace, or run:
+Для локального каталога обновите файлы в подключённой папке. Затем в обоих случаях установите актуальную версию и откройте новый чат.
 
 ```sh
-hermes plugins install obsidian
+codex plugin add obsidiant@obsidian-skills
 ```
 
-### Kiro
+## Разработка
 
-```sh
-kiro-cli powers install obsidian
-```
+- [Сопровождение форка](docs/maintenance.md) описывает импорт из оригинала, добавление навыка, проверки и выпуск версии.
+- [AGENTS.md](AGENTS.md) задаёт порядок работы агента в репозитории.
+- [Зафиксированный источник](obsidiant-upstream.json) указывает коммит и список импортируемых навыков.
 
-### GitHub Copilot, OpenCode, and other agents
-
-Install with [npx skills](https://github.com/vercel-labs/skills), which asks which agents to install into:
-
-```sh
-npx skills add https://github.com/obsidianmd/obsidian-skills
-```
-
-To install by hand, copy the folders in `plugins/obsidian/skills/` into your agent's skills folder, e.g. `~/.copilot/skills/` for GitHub Copilot.
-
-## Release maintenance
-
-Update the plugin version in every manifest with:
-
-```sh
-./scripts/bump.sh patch
-```
-
-The script also accepts `major`, `minor`, or an explicit version like `1.1.0`.
-
-Gemini CLI installs from the latest GitHub release, so publish a release for each version, tagged with the version number. The `Gemini release archive` workflow then attaches `obsidian-gemini.tar.gz`, which has real copies of the skills. Don't attach other files to a release, because Gemini CLI only picks a file when there's exactly one; otherwise it falls back to the source archive, which has no Gemini manifest. To build the archive locally, run `./scripts/package-gemini.sh`.
-
-## Skills
-
-| Skill                                                          | Description                                                                                                                                                                                |
-| -------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| [obsidian-markdown](plugins/obsidian/skills/obsidian-markdown) | Create and edit [Obsidian Flavored Markdown](https://help.obsidian.md/obsidian-flavored-markdown) (`.md`) with wikilinks, embeds, callouts, properties, and other Obsidian-specific syntax |
-| [obsidian-bases](plugins/obsidian/skills/obsidian-bases)       | Create and edit [Obsidian Bases](https://help.obsidian.md/bases/syntax) (`.base`) with views, filters, formulas, and summaries                                                             |
-| [json-canvas](plugins/obsidian/skills/json-canvas)             | Create and edit [JSON Canvas](https://jsoncanvas.org/) files (`.canvas`) with nodes, edges, groups, and connections                                                                        |
-| [obsidian-cli](plugins/obsidian/skills/obsidian-cli)           | Interact with Obsidian vaults via the [Obsidian CLI](https://help.obsidian.md/cli) including plugin and theme development                                                                  |
-| [obsidian-headless](plugins/obsidian/skills/obsidian-headless) | Sync and publish vaults from the command line with [Obsidian Headless](https://help.obsidian.md/headless), without the desktop app                                                         |
-| [defuddle](plugins/obsidian/skills/defuddle)                   | Extract clean markdown from web pages using [Defuddle](https://github.com/kepano/defuddle), removing clutter to save tokens                                                                |
-| [knap](plugins/obsidian/skills/knap)                           | Render Markdown templates from JSON or CSV data using [Knap](https://github.com/obsidianmd/knap), including batch file generation                                                          |
+Обсидиант основан на [obsidianmd/obsidian-skills](https://github.com/obsidianmd/obsidian-skills). В папке [plugins/obsidian](plugins/obsidian/) сохранён исходный плагин. Лицензия [MIT](LICENSE).

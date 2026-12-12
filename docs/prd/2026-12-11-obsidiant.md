@@ -1,7 +1,9 @@
 # Обсидиант — плагин Codex для работы с Obsidian
 
-State: open
-Status: ready-for-agent
+> Исторический план прототипа. Текущие правила вызова и проверки описаны в [руководстве Обсидианта](../obsidiant.md). Отдельный исполнитель, проверка происхождения событий и изоляция файлов из этого плана в текущую реализацию не входят.
+
+State: superseded
+Status: archived
 Category: enhancement
 Blocked by: none
 

@@ -1,0 +1,18 @@
+{
+  "$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
+  "name": "obsidiant",
+  "version": "0.4.0",
+  "repository": "https://github.com/avangardzar/obsidian-skills",
+  "description": "По явному вызову Обсидиант выбирает инструкции Obsidian и выполняет задачу.",
+  "license": "MIT",
+  "extensions": {
+    "com.openai": {
+      "requires_local_executor": true,
+      "interface": {
+        "displayName": "Обсидиант",
+        "shortDescription": "Подобрать и применить навыки Obsidian по задаче",
+        "category": "Productivity"
+      }
+    }
+  }
+}

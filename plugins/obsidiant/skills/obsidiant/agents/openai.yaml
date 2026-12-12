@@ -1,0 +1,6 @@
+interface:
+  display_name: "Обсидиант"
+  short_description: "Подобрать и применить навыки Obsidian по задаче"
+  default_prompt: "$obsidiant:obsidiant Создай заметку с картой связей в моём vault."
+policy:
+  allow_implicit_invocation: false

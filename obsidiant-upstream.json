@@ -1,0 +1,13 @@
+{
+  "repository": "https://github.com/obsidianmd/obsidian-skills.git",
+  "commit": "9c9560a870fd490b0e1a847f2c8401a50e2d931d",
+  "skills": [
+    "defuddle",
+    "json-canvas",
+    "knap",
+    "obsidian-bases",
+    "obsidian-cli",
+    "obsidian-headless",
+    "obsidian-markdown"
+  ]
+}
