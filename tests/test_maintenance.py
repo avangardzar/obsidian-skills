@@ -17,12 +17,19 @@ class Maintenance(unittest.TestCase):
         self.repo = Path(tmp.name)
         shutil.copytree(ROOT / "plugins", self.repo / "plugins")
         shutil.copytree(ROOT / "scripts", self.repo / "scripts")
-        self.source = self.repo / "plugins/obsidian/skills"
+        # Commit a separate upstream tree into the temporary Git history.
+        self.upstream = self.repo / "upstream"
+        self.source = self.upstream / "plugins/obsidian/skills"
         self.skills = self.repo / "plugins/obsidiant/skills"
         self.lock = self.repo / "obsidiant-upstream.json"
+        data = json.loads((ROOT / self.lock.name).read_text())
+        self.source.mkdir(parents=True)
+        shutil.copy(self.skills.parent / "LICENSE", self.source.parent)
+        for name in data["skills"]:
+            shutil.copytree(self.skills / name, self.source / name,
+                            ignore=shutil.ignore_patterns("agents"))
         self.git("init", "-q")
         self.commit()
-        data = json.loads((ROOT / self.lock.name).read_text())
         data["commit"] = self.git("rev-parse", "HEAD")
         self.lock.write_text(json.dumps(data))
 
@@ -32,7 +39,7 @@ class Maintenance(unittest.TestCase):
                                        cwd=self.repo, text=True).strip()
 
     def commit(self):
-        self.git("add", "plugins/obsidian")
+        self.git(f"--work-tree={self.upstream}", "add", "plugins/obsidian")
         self.git("commit", "-qm", "upstream snapshot")
 
     def cli(self, *args, success=True):
@@ -53,6 +60,7 @@ class Maintenance(unittest.TestCase):
             with (self.source / rel).open("a") as out:
                 out.write("\nUpstream addition\n")
         self.commit()
+        shutil.rmtree(self.upstream)
         self.assertIn("Upstream addition", self.cli("sync", "HEAD"))
         self.assertEqual(original, self.snapshot())
         self.cli("sync", "HEAD", "--apply")

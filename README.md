@@ -27,7 +27,7 @@ codex plugin marketplace add "$PWD"
 codex plugin add obsidiant@obsidian-skills
 ```
 
-Подключите один источник. Если каталог `obsidian-skills` уже добавлен, проверьте его адрес через `codex plugin marketplace list`. Оригинал и форк используют одинаковое имя каталога. Пакет `obsidian` в нём независим и имеет свои настройки автоматического выбора.
+Подключите один источник. Оригинал и форк используют одинаковое имя каталога `obsidian-skills`. Если каталог уже добавлен, проверьте через `codex plugin marketplace list`, что он указывает на форк `avangardzar/obsidian-skills` или его локальную копию.
 
 Откройте новый чат и введите `$obsidiant:`. Для проверки без записи файлов попросите
 
@@ -71,4 +71,4 @@ codex plugin add obsidiant@obsidian-skills
 - [AGENTS.md](AGENTS.md) задаёт порядок работы агента в репозитории.
 - [Зафиксированный источник](obsidiant-upstream.json) указывает коммит и список импортируемых навыков.
 
-Обсидиант основан на [obsidianmd/obsidian-skills](https://github.com/obsidianmd/obsidian-skills). В папке [plugins/obsidian](plugins/obsidian/) сохранён исходный плагин. Лицензия [MIT](LICENSE).
+Обсидиант основан на [obsidianmd/obsidian-skills](https://github.com/obsidianmd/obsidian-skills). Лицензия [MIT](LICENSE).

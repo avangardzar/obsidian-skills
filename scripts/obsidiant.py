@@ -131,7 +131,7 @@ def add(candidate, name, when, instructions):
     (directory / "agents/openai.yaml").write_text("policy:\n  allow_implicit_invocation: false\n")
     (directory / "SKILL.md").write_text(
         f"---\nname: {json.dumps(name)}\ndescription: {json.dumps(when, ensure_ascii=False)}\n---\n\n"
-        f"Работай только при явном вызове `$obsidiant:{name}` (локально `${name}`) пользователем или по таблице "
+        f"Работай только при явном вызове `$obsidiant:{name}` пользователем или по таблице "
         "Обсидианта для текущего поручения. Не добавляй другие навыки.\n\n"
         f"{body}\n")
     router = candidate / ROUTER

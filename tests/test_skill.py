@@ -61,14 +61,13 @@ class SkillPackage(unittest.TestCase):
 
         return [s for e in entries for s in e["skills"] if s["enabled"]]
 
-    def check_installation(self, root, entry_name, prefix="", routes=SKILLS):
+    def check_installation(self, root, routes=SKILLS):
         available = self.list_skills()
         skills = [s for s in available if Path(s["path"]).is_relative_to(root)]
-        expected = {prefix + name: root / name / "SKILL.md" for name in routes | {entry_name}}
+        expected = {f"obsidiant:{name}": root / name / "SKILL.md" for name in routes | {"obsidiant"}}
         self.assertCountEqual([s["name"] for s in skills], expected.keys())
-        if prefix:
-            self.assertCountEqual([s["name"] for s in available
-                                   if s["pluginId"] == "obsidiant@obsidian-skills"], expected.keys())
+        self.assertCountEqual([s["name"] for s in available
+                               if s["pluginId"] == "obsidiant@obsidian-skills"], expected.keys())
         self.assertCountEqual(root.rglob("SKILL.md"), expected.values())
         for skill in skills:
             path = Path(skill["path"])
@@ -76,7 +75,7 @@ class SkillPackage(unittest.TestCase):
             policy = (path.parent / "agents/openai.yaml").read_text()
             self.assertRegex(policy, r"(?m)^policy:\n  allow_implicit_invocation: false$")
             self.assertNotIn("disable-model-invocation", path.read_text().split("---", 2)[1])
-            if skill["name"] == prefix + entry_name:
+            if skill["name"] == "obsidiant:obsidiant":
                 self.assertEqual(skill["interface"]["defaultPrompt"].split()[0], "$" + skill["name"])
 
         # The user can select all packaged skills, but the model's automatic catalog omits them.
@@ -90,12 +89,12 @@ class SkillPackage(unittest.TestCase):
             self.assertNotIn(f"- {name}:", "\n".join(catalog))
 
         # Every reference, including conditional material, must be reachable directly.
-        entry = expected[prefix + entry_name]
+        entry = expected["obsidiant:obsidiant"]
         links = re.findall(r"\[([^]]+)\]\(([^)]+)\)", entry.read_text())
         paths = {label: (entry.parent / url).resolve(strict=True) for label, url in links}
         self.assertCountEqual(paths.values(), [p for p in root.rglob("*.md") if p != entry])
         for route in routes:
-            self.assertEqual(paths[route], expected[prefix + route])
+            self.assertEqual(paths[route], expected[f"obsidiant:{route}"])
         self.assertIn(entry.parent / "references/analysis.md", paths.values())
         for path in paths.values():
             self.assertTrue(path.read_text().strip(), path)
@@ -104,10 +103,16 @@ class SkillPackage(unittest.TestCase):
                 self.assertTrue(ref.is_relative_to(path.parent / "references"))
                 self.assertIn(ref, paths.values())
 
+    def test_catalog_contains_only_obsidiant(self):
+        catalog = json.loads((ROOT / ".agents/plugins/marketplace.json").read_text())
+        self.assertEqual(catalog["name"], "obsidian-skills")
+        self.assertEqual([p["name"] for p in catalog["plugins"]], ["obsidiant"])
+        self.assertEqual(catalog["plugins"][0]["source"]["path"], "./plugins/obsidiant")
+
     def test_marketplace_plugin(self):
         self.codex("marketplace", "add", str(ROOT))
         package = Path(self.codex("add", "obsidiant@obsidian-skills")["installedPath"])
-        self.check_installation(package / "skills", "obsidiant", "obsidiant:")
+        self.check_installation(package / "skills")
         for path in package.rglob("*"):
             if path.is_file() and path.name != "LICENSE":
                 self.assertIn(path.suffix, (".md", ".yaml", ".json"), path)
@@ -131,17 +136,4 @@ class SkillPackage(unittest.TestCase):
                        cwd=repo, env=self.env, check=True, capture_output=True)
         result = self.codex("add", "obsidiant@obsidian-skills")
         self.assertEqual(result["version"], json.loads(current)["version"])
-        self.check_installation(Path(result["installedPath"]) / "skills", "obsidiant",
-                                "obsidiant:", SKILLS | {"test-links"})
-
-    def test_standalone_command(self):
-        install = [ROOT / "scripts/install-obsidiant.sh"]
-        subprocess.run(install, env=self.env, cwd=self.home, check=True, capture_output=True)
-        package = self.home / ".agents/skills/obsidiant"
-        entry = package / "Obsidiant/SKILL.md"
-        self.check_installation(package, "Obsidiant")
-
-        entry.write_text("local changes")
-        retry = subprocess.run(install, env=self.env, cwd=self.home, capture_output=True)
-        self.assertNotEqual(retry.returncode, 0)
-        self.assertEqual(entry.read_text(), "local changes")
+        self.check_installation(Path(result["installedPath"]) / "skills", SKILLS | {"test-links"})
